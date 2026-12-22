@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lezione sulle derivate</title>
+<meta name="claude:search" content="Lezione interattiva in italiano sulle derivate, per la quinta superiore. Si trascina la secante finché diventa tangente, si studiano definizione, tabella delle derivate, regole, punti di non derivabilità, massimi e minimi, poi esercizi svolti e quiz con correzione. Aspetto da quaderno a quadretti con inchiostro blu e penna rossa. Appunti di analisi, calcolo differenziale.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1430);--ink:light-dark(#141a35,#eef1ff);--sq:light-dark(#d3def8,#26305c);--blue:light-dark(#1d3fae,#9db4ff);--red:light-dark(#d3202f,#ff7480);--band:light-dark(#1d3fae,#1a2f80);--tint:light-dark(#e6edff,#182148);--yel:light-dark(#ffe45c,#ffe45c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Lexend,Verdana,sans-serif;overflow-x:clip}
+section,header{padding:clamp(32px,5vw,64px) max(16px,calc((100vw - 1160px)/2),4vw)}
+header{background:var(--band);color:#fff}
+.tint{background:var(--tint)}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.12;margin:0 0 16px;text-wrap:balance}
+h3{font-size:19px;margin:0 0 8px}
+p{max-width:66ch;margin:0 0 14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:24px 44px;align-items:start}
+.hero{grid-template-columns:minmax(0,1fr)}
+@media(min-width:680px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center}}
+svg[id]{display:block;width:100%;background:var(--bg);color:var(--ink);border-radius:6px}
+svg[id] text{font:600 14px Lexend,Verdana,sans-serif;fill:var(--ink)}
+.eq{overflow-x:auto;overflow-y:hidden;padding:6px 0;margin:0 0 14px;font-size:1.08em}
+.key{background:var(--yel);color:#141a35;padding:12px 18px;border-radius:6px}
+label{display:block;font-weight:600}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red)}
+header input[type=range]{accent-color:var(--yel)}
+select,button{font:600 16px Lexend,Verdana,sans-serif;min-height:44px;padding:8px 14px;border-radius:6px;border:2px solid currentColor;background:var(--bg);color:var(--ink);max-width:100%}
+button{background:var(--yel);color:#141a35;border-color:var(--yel);cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header :focus-visible{outline-color:var(--yel)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px}
+output{font-weight:700}
+.big{font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:2px solid var(--sq);display:flex;gap:4px;overflow-x:auto;padding:0 max(8px,calc((100vw - 1176px)/2),3vw)}
+nav a{flex:none;color:var(--blue);text-decoration:none;font-weight:600;font-size:15px;padding:12px 10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--sq)}
+details{border-bottom:2px solid var(--sq)}
+summary{cursor:pointer;padding:14px 0;min-height:44px}
+details>div{padding:0 0 14px}
+fieldset{border:0;border-bottom:2px solid var(--sq);margin:0;padding:18px 0}
+legend{font-weight:600;padding:0;float:left;width:100%;margin-bottom:6px}
+fieldset label{clear:both;font-weight:400;display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
+fieldset input{width:20px;height:20px;flex:none;accent-color:var(--blue)}
+.fb{margin:6px 0 0;font-weight:600}.no{color:var(--red)}.ok{color:var(--blue)}
+.red{color:var(--red);font-weight:600}
+</style></head><body>
+<header><div class="two hero"><div>
+<h1>Le derivate: quanto è ripida una curva in un punto</h1>
+<p>Una retta ha la stessa pendenza ovunque, una curva no. Prendi due punti vicini, traccia la secante, poi avvicinali: la pendenza limite è la derivata.</p>
+<div class="row"><select id="fn" aria-label="Funzione"></select><button id="go">Porta h a 0</button></div>
+<label for="x0">Punto x₀ = <output id="ox"></output></label><input type="range" id="x0" min="-1.5" max="2" step="0.1" value="1">
+<label for="hh">Incremento h = <output id="oh"></output></label><input type="range" id="hh" min="-2" max="2" step="0.01" value="1.3">
+<div id="kind"></div><div class="big" id="slope"></div>
+</div><svg id="g1" role="img" aria-label="Grafico della funzione con secante o tangente"></svg></div></header>
+<nav aria-label="Sezioni"><a href="#idea">Idea</a><a href="#def">Definizione</a><a href="#tan">Tangente</a><a href="#tab">Tabella</a><a href="#regole">Regole</a><a href="#non">Non derivabilità</a><a href="#max">Massimi e minimi</a><a href="#es">Esercizi</a><a href="#quiz">Quiz</a></nav>
+
+<section id="idea"><h2>Dalla velocità media a quella istantanea</h2><div class="two"><div>
+<p>Un carrello parte da fermo e dopo <i class="m">t</i> secondi ha percorso <i class="m">s(t)=t^2</i> metri. Che velocità segna il tachimetro all'istante <i class="m">t=3</i>?</p>
+<p>In un solo istante lo spazio percorso è zero, quindi «spazio diviso tempo» non basta. Calcoliamo allora la velocità media tra 3 e <i class="m">3+h</i>, con <i class="m">h</i> sempre più piccolo.</p>
+<div class="eq"><i class="M">\frac{(3+h)^2-3^2}{h}=\frac{6h+h^2}{h}=6+h</i></div>
+<p>I valori si avvicinano a <b>6 m/s</b>: è la velocità istantanea, cioè la derivata di <i class="m">s</i> in 3.</p></div>
+<table><thead><tr><th>h (secondi)</th><th>Velocità media (m/s)</th></tr></thead><tbody><tr><td>1</td><td>7</td></tr><tr><td>0,1</td><td>6,1</td></tr><tr><td>0,01</td><td>6,01</td></tr><tr><td>0,001</td><td>6,001</td></tr><tr class="red"><td>tende a 0</td><td>tende a 6</td></tr></tbody></table></div></section>
+
+<section id="def" class="tint"><h2>La derivata è il limite del rapporto incrementale</h2><div class="two"><div>
+<p>Il <b>rapporto incrementale</b> confronta la variazione di <i class="m">f</i> con quella di <i class="m">x</i>. È la pendenza della secante.</p>
+<div class="eq"><i class="M">\frac{\Delta y}{\Delta x}=\frac{f(x_0+h)-f(x_0)}{h}</i></div>
+<p>Se il limite per <i class="m">h\to 0</i> esiste ed è finito, <i class="m">f</i> è <b>derivabile</b> in <i class="m">x_0</i>:</p>
+<div class="eq key"><i class="M">f'(x_0)=\lim_{h\to 0}\frac{f(x_0+h)-f(x_0)}{h}</i></div>
+<p>Il limite deve essere lo stesso da destra e da sinistra. Si scrive anche <i class="m">y'</i>, <i class="m">Df(x)</i> oppure <i class="m">\frac{dy}{dx}</i>.</p></div><div>
+<h3>Esempio con la definizione</h3><p>Deriviamo <i class="m">f(x)=x^2</i> in un punto <i class="m">x</i> qualsiasi.</p>
+<div class="eq"><i class="M">\begin{aligned}f'(x)&=\lim_{h\to0}\frac{(x+h)^2-x^2}{h}\\&=\lim_{h\to0}\frac{2xh+h^2}{h}\\&=\lim_{h\to0}(2x+h)=2x\end{aligned}</i></div>
+<p>Prima si semplifica <i class="m">h</i>, poi si calcola il limite. Sostituire subito <i class="m">h=0</i> dà la forma indeterminata <i class="m">\frac00</i>.</p>
+<p>Il risultato è una nuova funzione, la <b>funzione derivata</b>: per ogni <i class="m">x</i> dice quanto è ripida <i class="m">f</i> in quel punto.</p></div></div></section>
+
+<section id="tan"><h2>La derivata è il coefficiente angolare della tangente</h2><div class="two"><div>
+<p>La tangente passa per <i class="m">(x_0,f(x_0))</i> e ha pendenza <i class="m">f'(x_0)</i>, quindi:</p>
+<div class="eq key"><i class="M">y=f(x_0)+f'(x_0)(x-x_0)</i></div>
+<p>Derivata positiva: la tangente sale. Negativa: scende. Nulla: è orizzontale.</p></div><div>
+<h3>Esempio svolto</h3><p>Tangente a <i class="m">f(x)=x^2-3x+1</i> in <i class="m">x_0=2</i>.</p>
+<p>Punto: <i class="m">f(2)=4-6+1=-1</i></p><p>Pendenza: <i class="m">f'(x)=2x-3</i>, quindi <i class="m">f'(2)=1</i></p>
+<p>Retta: <i class="m">y=-1+1\cdot(x-2)</i>, cioè <b><i class="m">y=x-3</i></b></p></div></div></section>
+
+<section id="tab" class="tint"><h2>Derivate fondamentali da sapere a memoria</h2><div class="two" id="tb"></div>
+<p style="margin-top:18px">La regola della potenza copre anche radici e reciproci: basta scriverli con l'esponente, <i class="m">\sqrt x=x^{1/2}</i> e <i class="m">\frac1x=x^{-1}</i>. Per seno e coseno l'angolo è in radianti.</p></section>
+
+<section id="regole"><h2>Quattro regole per derivare quasi tutto</h2><div class="two" id="rg"></div></section>
+
+<section id="non" class="tint"><h2>Dove la derivata non esiste</h2>
+<p>Se una funzione è derivabile in un punto, lì è anche continua. Il contrario è falso: queste tre funzioni sono continue in 0 ma non derivabili.</p><div class="two" id="nd" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))"></div></section>
+
+<section id="max"><h2>Il segno della derivata dice se la funzione sale o scende</h2><div class="two"><div>
+<p>In un intervallo, <i class="m">f'(x)>0</i> implica <i class="m">f</i> crescente e <i class="m">f'(x)\lt0</i> implica <i class="m">f</i> decrescente. Dove <i class="m">f'(x)=0</i> il punto è <b>stazionario</b>.</p>
+<p>Studiamo <i class="m">f(x)=x^3-3x</i>. La derivata è <i class="m">f'(x)=3x^2-3</i>, che si annulla per <i class="m">x=\pm1</i>.</p>
+<p>In <i class="m">x=-1</i> passa da + a −: <b>massimo relativo</b> in <i class="m">(-1,\,2)</i>. In <i class="m">x=1</i> passa da − a +: <b>minimo relativo</b> in <i class="m">(1,\,-2)</i>.</p>
+<p><span class="red">Attenzione:</span> <i class="m">f'(x_0)=0</i> da solo non basta. Per <i class="m">x^3</i> la derivata si annulla in 0, ma non cambia segno: è un flesso orizzontale.</p>
+<label for="xm">Muovi il punto: x = <output id="om"></output></label><input type="range" id="xm" min="-2.1" max="2.1" step="0.05" value="-1.6"><div class="big" id="sg"></div></div>
+<svg id="g2" role="img" aria-label="Grafico di x alla terza meno 3x con tangente mobile"></svg></div>
+<h3 style="margin-top:28px">Un problema di ottimizzazione</h3>
+<p>Tra i rettangoli di perimetro 20 cm, quale ha area massima? Se un lato è <i class="m">x</i>, l'altro è <i class="m">10-x</i>, con <i class="m">0\lt x\lt10</i>.</p>
+<div class="eq"><i class="M">A(x)=10x-x^2,\qquad A'(x)=10-2x=0\iff x=5</i></div>
+<p><i class="m">A'</i> è positiva prima di 5 e negativa dopo, quindi è un massimo: il <b>quadrato di lato 5 cm</b>, con area 25 cm².</p></section>
+
+<section id="es" class="tint"><h2>Prova tu, poi apri la soluzione</h2><div id="ex"></div></section>
+<section id="quiz"><h2>Quiz finale</h2><p>Otto domande. La correzione compare appena rispondi. Punteggio: <output id="sc"></output></p><div id="qz"></div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),R=String.raw,m=t=>`<i class="m">${t}</i>`,M=t=>`<div class="eq"><i class="M">${t}</i></div>`;
+const n=(v,d=2)=>{let s=v.toFixed(d);if(+s===0)s=(0).toFixed(d);return s.replace('.',',').replace('-','−')};
+const T=[['k','0'],['x','1'],['x^n','n\\,x^{n-1}'],['\\sqrt x','\\frac{1}{2\\sqrt x}'],['\\frac1x','-\\frac1{x^2}'],['\\operatorname{sen}x','\\cos x'],['\\cos x','-\\operatorname{sen}x'],['\\operatorname{tg}x','\\frac{1}{\\cos^2x}'],['e^x','e^x'],['a^x','a^x\\ln a'],['\\ln x','\\frac1x'],['\\log_a x','\\frac{1}{x\\ln a}']];
+$('tb').innerHTML=[T.slice(0,6),T.slice(6)].map(a=>`<table><thead><tr><th>Funzione</th><th>Derivata</th></tr></thead><tbody>${a.map(r=>`<tr><td>${m(r[0])}</td><td>${m(r[1])}</td></tr>`).join('')}</tbody></table>`).join('');
+$('rg').innerHTML=[
+['Somma e costante',R`(a f+b g)'=a f'+b g'`,'Si deriva termine a termine, le costanti moltiplicative restano.',R`D(3x^4-5x+2)=12x^3-5`],
+['Prodotto',R`(f g)'=f'g+f g'`,'Derivata del primo per il secondo, più il primo per la derivata del secondo.',R`D(x^2\operatorname{sen}x)=2x\operatorname{sen}x+x^2\cos x`],
+['Quoziente',R`\left(\frac fg\right)'=\frac{f'g-f g'}{g^2}`,'Vale dove il denominatore è diverso da zero. Il segno meno rende importante l’ordine.',R`D\,\frac{x}{x^2+1}=\frac{(x^2+1)-x\cdot2x}{(x^2+1)^2}=\frac{1-x^2}{(x^2+1)^2}`],
+['Funzione composta',R`\big(f(g(x))\big)'=f'(g(x))\cdot g'(x)`,'Deriva l’esterna lasciando intatto l’interno, poi moltiplica per la derivata dell’interno.',R`D(x^2+1)^3=3(x^2+1)^2\cdot 2x=6x(x^2+1)^2`]
+].map(r=>`<div><h3>${r[0]}</h3><div class="eq key"><i class="M">${r[1]}</i></div><p>${r[2]}</p>${M(r[3])}</div>`).join('')+`<div style="grid-column:1/-1"><p><span class="red">Errori tipici:</span> la derivata di un prodotto non è il prodotto delle derivate, e ${m(R`D\operatorname{sen}(2x)`)} vale ${m(R`2\cos(2x)`)}, non ${m(R`\cos(2x)`)}.</p></div>`;
+const ND=[['Punto angoloso','|x|',Math.abs,'Le derivate destra e sinistra sono diverse: +1 e −1.'],['Cuspide',R`\sqrt{|x|}`,x=>Math.sqrt(Math.abs(x)),'I due limiti sono infiniti e di segno opposto: +∞ da destra, −∞ da sinistra.'],['Flesso a tangente verticale',R`\sqrt[3]{x}`,Math.cbrt,'Il limite è +∞ da entrambi i lati: la tangente è verticale.']];
+$('nd').innerHTML=ND.map((d,i)=>`<div><svg id="n${i}" role="img" aria-label="${d[0]}"></svg><h3 style="margin-top:12px">${d[0]}: ${m('y='+d[1])}</h3><p>${d[3]}</p></div>`).join('');
+$('ex').innerHTML=[
+['f(x)=4x^3-2x^2+7',R`f'(x)=12x^2-4x`,'Somma e potenze; la costante 7 sparisce.'],
+[R`f(x)=x\,e^x`,R`f'(x)=1\cdot e^x+x\,e^x=e^x(1+x)`,'Regola del prodotto.'],
+[R`f(x)=\frac{2x+1}{x-3}`,R`f'(x)=\frac{2(x-3)-(2x+1)}{(x-3)^2}=-\frac{7}{(x-3)^2}`,'Regola del quoziente, per x diverso da 3.'],
+[R`f(x)=\ln(x^2+4)`,R`f'(x)=\frac{1}{x^2+4}\cdot2x=\frac{2x}{x^2+4}`,'Funzione composta: l’esterna è il logaritmo.'],
+[R`\text{Tangente a }y=\sqrt x\text{ in }x_0=4`,R`f(4)=2,\quad f'(4)=\frac{1}{2\sqrt4}=\frac14\ \Rightarrow\ y=\frac14x+1`,'Infatti 2 + (x − 4)/4 = x/4 + 1.'],
+[R`\text{Massimi e minimi di }f(x)=x^3-6x^2+9x`,R`f'(x)=3x^2-12x+9=3(x-1)(x-3)`,'La derivata è positiva per x < 1, negativa tra 1 e 3, positiva per x > 3. Massimo relativo in (1, 4), minimo relativo in (3, 0).']
+].map(e=>`<details><summary>${m(e[0])}</summary><div>${M(e[1])}<p>${e[2].replace(/</g,'&lt;')}</p></div></details>`).join('');
+const Q=[
+['Che cosa rappresenta geometricamente '+m("f'(x_0)")+'?',['L’area sotto la curva','Il coefficiente angolare della tangente in '+m('x_0'),'L’ordinata del punto'],1,'È la pendenza limite delle secanti.'],
+['La derivata di '+m('x^5')+' è',[m('5x^4'),m('x^4'),m('5x^5')],0,'L’esponente scende davanti e cala di 1.'],
+['La derivata di '+m(R`\cos x`)+' è',[m(R`\operatorname{sen}x`),m(R`-\cos x`),m(R`-\operatorname{sen}x`)],2,'Il coseno, derivato, dà il seno cambiato di segno.'],
+['La derivata di '+m('e^{3x}')+' è',[m('e^{3x}'),m('3e^{3x}'),m('3x\\,e^{3x-1}')],1,'Funzione composta: si moltiplica per la derivata di 3x, cioè 3.'],
+['La derivata di '+m(R`x\ln x`)+' è',[m(R`\ln x+1`),m(R`\frac1x`),m(R`\ln x`)],0,'Prodotto: 1 · ln x + x · 1/x.'],
+['In 0 la funzione '+m('|x|')+' è',['derivabile ma non continua','continua ma non derivabile','continua e derivabile'],1,'Ha un punto angoloso: pendenza −1 a sinistra e +1 a destra.'],
+['Se '+m("f'")+' passa da positiva a negativa in '+m('x_0')+', con '+m('f')+' continua, lì c’è',['un minimo relativo','un flesso','un massimo relativo'],2,'La funzione prima sale e poi scende.'],
+['La tangente a '+m('y=x^2')+' in '+m('x_0=1')+' è',[m('y=2x'),m('y=2x-1'),m('y=x')],1,'Passa per (1, 1) con pendenza 2.']];
+$('qz').innerHTML=Q.map((q,i)=>`<fieldset><legend>${q[0]}</legend>${q[1].map((o,j)=>`<label><input type="radio" name="q${i}" id="q${i}_${j}" value="${j}"><span>${o}</span></label>`).join('')}<p class="fb" id="f${i}" aria-live="polite"></p></fieldset>`).join('');
+const score=()=>{let ok=0,a=0;Q.forEach((q,i)=>{const c=document.querySelector(`[name=q${i}]:checked`),f=$('f'+i);if(!c)return;a++;const g=+c.value===q[2];ok+=g;f.className='fb '+(g?'ok':'no');f.textContent=(g?'Giusto. ':'Non è così. ')+q[3]});$('sc').textContent=`${ok} su ${Q.length}`+(a<Q.length?` (${a} risposte date)`:'')};
+$('qz').addEventListener('change',score);score();
+if(window.katex)document.querySelectorAll('.m,.M').forEach(e=>{const s=e.textContent;katex.render(s,e,{displayMode:e.className==='M',throwOnError:false})});
+/* grafici: stessa unità sui due assi, così le pendenze sono vere */
+function plot(s,[a,b],[c,d],body){const w=s.clientWidth;if(!w)return;const u=w/(b-a),H=u*(d-c),X=x=>(x-a)*u,Y=y=>(d-y)*u;s.setAttribute('viewBox',`0 0 ${w} ${H}`);s.style.height=H+'px';
+let o='';for(let i=Math.ceil(a);i<=b;i++)o+=`<path d="M${X(i)} 0V${H}" stroke="var(${i?'--sq':'--ink'})" stroke-width="${i?1:1.5}"/>`;for(let i=Math.ceil(c);i<=d;i++)o+=`<path d="M0 ${Y(i)}H${w}" stroke="var(${i?'--sq':'--ink'})" stroke-width="${i?1:1.5}"/>`;
+const curve=f=>{let p='';for(let i=0;i<=400;i++){const x=a+(b-a)*i/400,y=Math.max(c-20,Math.min(d+20,f(x)));p+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1)}return `<path d="${p}" fill="none" stroke="var(--blue)" stroke-width="3.5" stroke-linejoin="round"/>`};
+const line=(x,y,k)=>`<path d="M${X(a)} ${Y(y+k*(a-x))}L${X(b)} ${Y(y+k*(b-x))}" stroke="var(--red)" stroke-width="3"/>`,dot=(x,y)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="7" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>`;
+const lab=(x,y,t)=>`<text x="${X(x)+12}" y="${Y(y)+20}" stroke="var(--bg)" stroke-width="4" paint-order="stroke">${t}</text>`;
+s.innerHTML=o+`<text x="${X(1)+3}" y="${Y(0)+16}">1</text><text x="${X(0)-14}" y="${Y(1)-4}">1</text>`+body({X,Y,curve,line,dot,lab})}
+const F=[['y = x²',x=>x*x,x=>2*x],['y = sen x',Math.sin,Math.cos],['y = eˣ',Math.exp,Math.exp],['y = x³/3 − x',x=>x*x*x/3-x,x=>x*x-1]];
+$('fn').innerHTML=F.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');
+function d1(){const [,f,g]=F[$('fn').value],x=+$('x0').value,h=+$('hh').value,z=Math.abs(h)<.005,k=z?g(x):(f(x+h)-f(x))/h;
+$('ox').textContent=n(x,1);$('oh').textContent=n(h);$('kind').textContent=z?'Tangente: la pendenza è la derivata':'Secante: la pendenza è il rapporto incrementale';$('slope').textContent=(z?'f′(x₀) = ':'Δy/Δx = ')+n(k);
+plot($('g1'),[-2.5,3.5],[-1.5,4.5],p=>p.curve(f)+p.line(x,f(x),k)+(z?'':p.dot(x+h,f(x+h))+p.lab(x+h,f(x+h),'Q'))+p.dot(x,f(x))+p.lab(x,f(x),'P'))}
+function d2(){const x=+$('xm').value,f=x*x*x-3*x,k=3*x*x-3,z=Math.abs(k)<1e-6;$('om').textContent=n(x);$('sg').textContent=`f′(x) = ${n(k)}: `+(z?(x<0?'massimo':'minimo'):k>0?'cresce':'decresce');
+plot($('g2'),[-3,3],[-3,3],p=>p.curve(x=>x*x*x-3*x)+p.line(x,f,k)+p.dot(x,f))}
+function d3(){ND.forEach((d,i)=>plot($('n'+i),[-2,2],[-1.5,2],p=>p.curve(d[2])+p.dot(0,0)))}
+let an=0;const stop=()=>{cancelAnimationFrame(an)};
+['fn','x0','hh'].forEach(i=>$(i).addEventListener('input',()=>{stop();d1()}));$('xm').addEventListener('input',d2);
+$('go').addEventListener('click',()=>{stop();const e=$('hh');let a=+e.value;if(Math.abs(a)<.02)a=1.8;if(matchMedia('(prefers-reduced-motion:reduce)').matches){e.value=0;return d1()}
+let t0;const st=t=>{t0??=t;const q=Math.min(1,(t-t0)/2200);e.value=a*(1-q)**2;d1();if(q<1)an=requestAnimationFrame(st)};an=requestAnimationFrame(st)});
+const all=()=>{d1();d2();d3()};all();let lw=innerWidth;const ro=new ResizeObserver(()=>{if($('g1').clientWidth!==lw){lw=$('g1').clientWidth;all()}});ro.observe($('g1'));
+}</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={};document.querySelectorAll('input,select').forEach(e=>was[e.id]=v(e));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(d=>{if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else{e.value=b;for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))}})})</script>
+</body></html>
